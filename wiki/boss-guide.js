@@ -1,7 +1,8 @@
 /* The original five-boss queries remain available inside the unified directory. */
 window.renderWikiBossGuide = (host, data, ui, options = {}) => {
   const {lazyDetails, renderReadable} = window.WFWikiReadable;
-  const box = ui.el('div', 'boss-guide'), guide = data.bossGuide;
+  const box = ui.el('div', 'boss-guide');
+  const guide = data.bossGuide && Array.isArray(data.bossGuide.stages) ? data.bossGuide : null;
   if (guide) {
     box.append(ui.el('h2', '', guide.title), ui.el('p', 'section-intro', guide.summary));
     box.append(ui.el('p', 'note-box', '以下机制来自本地资料快照，可能与灰服当前关卡不同；灰服入口与关卡名称请以目录上方的来源说明为准。'));

@@ -144,8 +144,14 @@ def export(output: Path, *, legacy_data: Path | None = None, external_character:
     merge_sources(catalog["meta"], equipment["meta"])
     if (HERE / "wf_wiki_boss_guide.py").is_file():
         from wf_wiki_boss_guide import build_boss_guide
-        catalog["bossGuide"] = build_boss_guide(repo, media)
-        merge_sources(catalog["meta"], catalog["bossGuide"].get("meta", {}))
+        try:
+            guide = build_boss_guide(repo, media)
+        except (KeyError, FileNotFoundError, ValueError) as exc:
+            # 本地 store 版本早于五重决战上线版本、或缺少 modes.d 配置时跳过该章节
+            print(f"[WARN] 跳过五重决战攻略：{exc}", flush=True)
+        else:
+            catalog["bossGuide"] = guide
+            merge_sources(catalog["meta"], guide.get("meta", {}))
     print(f"正在匹配 {len(catalog['characters'])} 个角色的语音与字幕……", flush=True)
     voice_summary = export_voices(repo, catalog["characters"], media)
     if external_character:
