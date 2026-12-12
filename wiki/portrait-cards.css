@@ -5,7 +5,7 @@
 /* Keep intrinsic portrait sizes out of flex sizing when hover opens the clipping layers. */
 #catalog-view .portrait-card .card-art{flex:none;min-height:0;width:100%;aspect-ratio:3/4;overflow:hidden;background:var(--surface,#f0f4f5)}
 #catalog-view .portrait-card .card-content{padding:10px 12px 12px}
-#catalog-view .portrait-card:focus-visible{outline:3px solid var(--accent,#168d80);outline-offset:4px}
+#catalog-view .portrait-card:focus-visible{outline:3px solid var(--accent,#3478ed);outline-offset:4px}
 .portrait-card-media{display:block;position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;padding:12px;overflow:hidden}
 .portrait-card-media>.portrait-card-image{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto;transform:none;pointer-events:none}
 .portrait-card-placeholder{display:flex;align-items:center;justify-content:center;height:100%;min-height:160px;color:var(--muted);font-size:12px;text-align:center}

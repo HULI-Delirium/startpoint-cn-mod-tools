@@ -160,7 +160,9 @@
         preview.append(el('h2', '', item.title), tags(), C.board(item.team, data, ui, {preview:true, avatars})); node.append(preview);
         const codeRow = el('header', 'community-card-header');
         codeRow.append(gameCode || el('span', 'muted community-no-code', '暂无队伍码'));
-        node.append(codeRow, likeButton(item, ui, liked));
+        const reactRow = el('div', 'community-card-reactions');
+        reactRow.append(likeButton(item, ui, liked)); C.reportButton?.(reactRow, item, ui);
+        node.append(codeRow, reactRow);
         return node;
       }
       const heading = el('h2'); const link = el('a', '', item.title); link.href = '#team';
@@ -175,7 +177,7 @@
       const actions = el('div', 'community-actions');
       const use = el('button', 'primary-button', '装入编成'); use.type = 'button';
       use.addEventListener('click', () => enter());
-      actions.append(use, likeButton(item, ui, liked));
+      actions.append(use, likeButton(item, ui, liked)); C.reportButton?.(actions, item, ui);
       const footer = el('footer', 'community-card-footer'), credit = el('div', 'community-card-credit');
       credit.append(el('p', 'community-author', `作者：${item.author || '未署名'}`), time);
       footer.append(credit, actions); node.append(footer); return node;

@@ -116,7 +116,7 @@
       host.replaceChildren(back);
       if (!entries.length) {host.append(el('p', 'note-box', '未找到这件武器。')); return;}
       const entry = entries[0], card = weaponCard(entry); card.open = true;
-      document.title = `${entry.name} · 星见图鉴`;
+      document.title = `${entry.name} · REBORN图鉴`;
       host.append(el('h1', '', entry.name)); window.WFWikiAliases?.mount(host, 'weapon', entry.id, ui); host.append(card); return;
     }
     groupToggle = el('button', 'equipment-attribute-shortcut equipment-group-toggle'); groupToggle.type = 'button';

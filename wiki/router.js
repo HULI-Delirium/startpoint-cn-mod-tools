@@ -26,7 +26,7 @@ window.createWikiRouter = function createWikiRouter(options) {
     const parts = hash.split('/');
     const isCharacter = parts[0] === 'character' && parts[1];
     const pageTitle = ({team: '队伍编成', community: '配队大全', weapons: '武器图鉴', weapon: '武器详情',
-      dungeons: '副本与模式', shops: '兑换商店', 'five-boss': '五重决战', 'tier-list': '从夯到拉',
+      dungeons: '副本与模式', shops: '兑换商店', 'five-boss': '五重决战',
       battle: hash === 'battle' ? '放置挑战' : ''})[parts[0]];
     document.querySelectorAll('audio').forEach((audio) => audio.pause());
     document.querySelectorAll('.app-navigation a').forEach((link) => {
@@ -43,7 +43,7 @@ window.createWikiRouter = function createWikiRouter(options) {
     extra.hidden = !pageTitle;
     detail.replaceChildren(); extra.replaceChildren();
     if (!catalog.hidden) {
-      document.title = '星见图鉴 · MOD 角色 Wiki';
+      document.title = 'REBORN图鉴';
       renderCatalog(); return;
     }
     options.onCatalogLeave?.();
@@ -52,7 +52,7 @@ window.createWikiRouter = function createWikiRouter(options) {
     status(host, '正在载入资料…');
     try {
       if (pageTitle) {
-        document.title = `${pageTitle} · 星见图鉴`;
+        document.title = `${pageTitle} · REBORN图鉴`;
         if (hash === 'battle') {
           if (!window.WFBattleLoader) throw new Error('此份导出未包含放置挑战，请刷新或取得完整版本。');
           await window.WFBattleLoader.load();
@@ -68,7 +68,7 @@ window.createWikiRouter = function createWikiRouter(options) {
             await Promise.all([Promise.all([window.WFWikiData.loadEquipment(), window.WFWikiData.loadRewards()]).catch(() => {}),
               ...(hash === 'five-boss' || item?.legacyGuide === 'five-boss' ? [window.WFWikiData.loadBossGuide()] : [])]);
           }
-        } else if (parts[0] !== 'tier-list' && !(parts[0] === 'community' && !parts[1])) await window.WFWikiData.loadEquipment();
+        } else if (!(parts[0] === 'community' && !parts[1])) await window.WFWikiData.loadEquipment();
         if (!current()) return;
         if (!window.renderWikiPage?.(hash, extra, data, ui)) status(extra, '此份导出尚未包含该页面。');
       } else {
@@ -80,11 +80,10 @@ window.createWikiRouter = function createWikiRouter(options) {
           status(detail, '未找到这位角色，该角色不在本次导出的资料中。');
           const back = el('a', 'back-button', '‹ 返回角色列表'); back.href = '#'; detail.append(back);
         } else {
-          document.title = `${text(character.name, '角色详情')} · 星见图鉴`;
+          document.title = `${text(character.name, '角色详情')} · REBORN图鉴`;
           const base = `#character/${encodeURIComponent(id)}`;
           if (parts[2] === 'details') {
             window.renderWikiCharacter(detail, character, meta, ui, {initialTab: parts[3] || 'profile', summaryHref: base});
-            if (location.protocol !== 'file:') window.WFCharacterViews?.record(id).catch(() => {});
           } else {
             window.renderWikiCharacterSummary(detail, character, meta, ui, {
               publicOverview:true, characters:data.characters,

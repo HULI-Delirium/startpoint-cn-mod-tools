@@ -73,16 +73,13 @@
     badge.setAttribute('aria-label', `${text(value, '未知')}星`);
     return badge;
   };
-  const categories = ['毛茸异世界', '原创与变体', '原版角色改动', '官方原版', 'Boss角色', '小动物'];
+  const categories = ['官方原版', '本服特有'];
   const categoryDescriptions = {
-    '毛茸异世界': '来自毛茸异世界的同行者。',
-    '原创与变体': '原创角色与新增变体，按当前已生效资料收录。',
-    '原版角色改动': '保留原版角色身份，逐项对照官方版本与当前修改。',
-    '官方原版': '收录官方可玩角色，支持属性、主题与技能搜索。',
-    'Boss角色': '以 Boss 为原型的可玩角色，查阅他们的技能与能力。',
-    '小动物': '小动物批次的角色资料，也包括机器人与幽魂。',
+    '官方原版': '官方原始角色，数值与官方资料表一致。',
+    '本服特有': '本服新增、改版与变体角色，包含 Boss 原型与小动物批次。',
   };
-  const categoryName = (character) => categories.includes(character.category) ? character.category : '原创与变体';
+  // 官方原版 = 官方原始 + 改版官方（同一角色身份）；其余（新增 MOD）统一为本服特有。
+  const categoryName = (character) => character.origin === '新增MOD' ? '本服特有' : '官方原版';
   const data = object(window.WF_WIKI);
   const meta = object(data.meta);
   const characters = list(data.characters).filter((c) => c && typeof c === 'object' && c.id != null);
@@ -97,17 +94,8 @@
     catalog: $('catalog-view'), characters, ui: helpers, onChange: () => {
       if ($('catalog-view').dataset.layout === 'portrait') renderCatalog();
     }});
-  const catalogRatings = window.WFCatalogRatings.create({characters, sort: $('sort-order'),
-    host: $('catalog-view').querySelector('.catalog-list-toolbar'), ui: helpers, onChange: () => {
-      catalogRatings.paintMounted($('character-grid'));
-      if (catalogRatings.isRatingSort()) renderCatalog();
-    }});
-  const catalogViews = window.WFCatalogViews.create({host: $('catalog-view').querySelector('.catalog-list-toolbar'), ui: helpers, onChange: () => {
-    catalogViews.paintMounted($('character-grid'));
-    if (catalogSort.isViewsSort()) renderCatalog();
-  }});
   const catalogSort = window.WFCatalogSort.create({sort: $('sort-order'), button: $('sort-direction'),
-    ratings: catalogRatings, views: catalogViews, onChange: renderCatalog});
+    onChange: renderCatalog});
   let mountedCatalogKey = '', mountedPortraitForm = '';
 
   [['--frame-window', 'frames', 'window'], ['--frame-button', 'frames', 'button'], ['--frame-status', 'frames', 'status'], ['--game-detail-bg', 'backgrounds', 'detail']].forEach(([variable, group, key]) => {
@@ -118,12 +106,12 @@
 
   function renderMeta() {
     const counts = object(meta.counts);
-    $('header-version').textContent = text(meta.version);
     $('nav-count').textContent = characters.length;
+    const official = characters.filter((c) => categoryName(c) === '官方原版').length;
     const stats = [
       [counts.total ?? characters.length, '收录'],
-      [counts.newMod ?? characters.filter((c) => c.origin === '新增MOD').length, '新增 MOD'],
-      [counts.modifiedOfficial ?? characters.filter((c) => c.origin === '改版官方').length, '官方改版'],
+      [official, '官方原版'],
+      [characters.length - official, '本服特有'],
     ];
     stats.forEach(([value, label]) => {
       const stat = el('div', 'hero-stat');
@@ -150,7 +138,7 @@
       button.type = 'button';
       button.dataset.category = category;
       button.setAttribute('aria-pressed', 'false');
-      const symbol = el('span', 'category-symbol', ['✧', '◇', '⇄', '◎', '✦', '❧'][index]);
+      const symbol = el('span', 'category-symbol', ['◎', '✦'][index]);
       symbol.setAttribute('aria-hidden', 'true');
       button.append(symbol, el('span', 'category-label', category),
         el('span', 'count-badge', characters.filter((character) => categoryName(character) === category).length));
@@ -186,8 +174,6 @@
     footer.append(tags); content.append(footer);
     link.append(art, content);
     if (portraitMode) catalogPortraits.attach(link);
-    catalogRatings.decorate(link, character);
-    catalogViews.decorate(link, character);
     return link;
   }
 
@@ -199,8 +185,6 @@
 
   function renderCatalog() {
     if ($('catalog-view').hidden) return;
-    if (catalogDisclosure.isOpen() || catalogRatings.isRatingSort()) catalogRatings.load();
-    if (catalogDisclosure.isOpen() || catalogSort.isViewsSort()) catalogViews.load();
     const selected = filteredCharacters();
     const container = $('character-grid'), portraitMode = $('catalog-view').dataset.layout === 'portrait';
     // Only one rendered view is retained. Identical results reuse the image nodes,

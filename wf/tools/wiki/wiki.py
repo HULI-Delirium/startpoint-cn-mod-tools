@@ -195,7 +195,7 @@ def export(output: Path, *, legacy_data: Path | None = None, external_character:
     write_json(output / "media-manifest.json", media.entries)
     (output / "打开角色Wiki.bat").write_bytes(b'@echo off\r\nstart "" "%~dp0index.html"\r\n')
     (output / "使用说明.txt").write_text(
-        "世界弹射 MOD 角色资料站\n\n双击 index.html 或 打开角色Wiki.bat 即可浏览，无需联网。\n"
+        "REBORN图鉴 · 角色资料站\n\n双击 index.html 或 打开角色Wiki.bat 即可浏览，无需联网。\n"
         "保留同目录下的 data.js、data 数据包文件夹、CSS、JavaScript 和 media 文件夹。\n"
         "搜索支持名字、别名、主题、技能与能力关键词；详情页面地址可保留角色定位。\n"
         "角色数据是导出时的本地快照。普通/进化技能分别展示；属性面板保留数值口径。\n"
